@@ -205,7 +205,8 @@ module "tgw" {
 
 ## Upgrading from 0.0.x
 
-No input changes are needed, and existing resources are moved in state automatically (`moved.tf`).
+No input changes are needed. Resources that became optional now use `count`, and Terraform moves an existing
+object to index `[0]` on its own, so the first plan shows them as moved with nothing destroyed or recreated.
 Things to know:
 
 - **Provider**: the constraint is now `>= 5.64, < 7.0` (was `~> 5.0`). Run `terraform init -upgrade` if
@@ -362,17 +363,31 @@ git commit -m "your commit message #major"
 By specifying this , it will bump the version and if you don't specify this in your commit message then by default it will consider patch and will bump that accordingly
 
 ### Tests
-- Tests are available in `test` directory
-- Configure the dependencies
-  ```sh
-  cd test/
-  go mod init github.com/sourcefuse/terraform-aws-refarch-<module_name>
-  go get github.com/gruntwork-io/terratest/modules/terraform
-  ```
-- Now execute the test  
-  ```sh
-  go test -timeout  30m
-  ```
+
+**Native Terraform tests** (mocked AWS provider, no credentials needed, Terraform >= 1.11):
+
+```sh
+terraform init && terraform test                                   # root module: every usage mode
+cd modules/spoke-attachment && terraform init && terraform test    # spoke submodule
+```
+
+**Terratest** (`test/`) runs, for the whole module:
+
+| Test | What it does | AWS credentials |
+|------|--------------|-----------------|
+| `TestExamplesValidate` | `init` + `validate` for every example (`central-hub`, `cross-account`, `spoke`) | No |
+| `TestModuleUnit` | Runs the native `terraform test` suites of the root module and `modules/spoke-attachment` | No |
+| `TestCentralHubApply` | Applies `examples/central-hub` as a standalone hub, checks outputs and that a second plan is empty, then destroys | Yes, only when `RUN_AWS_APPLY_TESTS=true` (creates billable resources) |
+
+```sh
+cd test/
+go mod init github.com/sourcefuse/terraform-aws-arc-transit-gateway
+go get github.com/gruntwork-io/terratest/modules/terraform github.com/stretchr/testify/assert
+go test -v -timeout 30m
+
+# also apply against a real AWS account
+RUN_AWS_APPLY_TESTS=true go test -v -timeout 30m
+```
 
 ## AI Assistant Integration (ARC IaC MCP)
 
