@@ -100,13 +100,13 @@ For a list of outputs, see the README [Outputs](https://github.com/sourcefuse/te
 
 ### Basic Usage
 
-See the [examples](https://github.com/sourcefuse/terraform-aws-arc-transit-gateway/tree/main/examples) folder:
+See the [example](https://github.com/sourcefuse/terraform-aws-arc-transit-gateway/tree/main/example) and [examples](https://github.com/sourcefuse/terraform-aws-arc-transit-gateway/tree/main/examples) folders:
 
 - `examples/central-hub` creates a Transit Gateway in the network account, shares it with the spoke accounts
   through RAM, and routes spoke traffic through an inspection VPC with pre-inspection and post-inspection
   route tables.
 - `examples/spoke` attaches a spoke VPC to the shared Transit Gateway from the spoke account.
-- `examples/cross-account` is the original usage: a Transit Gateway with source and target VPC attachments
+- `example` is the original usage: a Transit Gateway with source and target VPC attachments
   and routes across two accounts.
 
 ### Tips and Recommendations

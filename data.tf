@@ -5,17 +5,12 @@ data "aws_vpc" "target_vpc" {
   id       = var.target_vpc_id
 }
 
-# CIDR of the source VPC, for routes in the target VPC (unless source_cidr_block is set)
+# CIDR of the source VPC, for routes in the target VPC (unless source_cidr_block is set).
+# As in earlier versions, a null source_vpc_id looks up the only VPC in the
+# account (and fails if there is more than one); set source_cidr_block to skip it.
 data "aws_vpc" "source_vpc" {
   count = local.create_target_attachment && var.source_cidr_block == null && length(var.target_route_table_ids) > 0 ? 1 : 0
   id    = var.source_vpc_id
-
-  lifecycle {
-    precondition {
-      condition     = var.source_vpc_id != null
-      error_message = "Set source_vpc_id or source_cidr_block so routes can be added to target_route_table_ids."
-    }
-  }
 }
 
 # Looks up an existing Transit Gateway when this module does not create one,

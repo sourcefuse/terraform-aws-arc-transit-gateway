@@ -52,7 +52,7 @@ Works with AWS provider `>= 5.64, < 7.0`, including 6.x.
 |------|--------------|---------|
 | Standalone hub | Nothing beyond the Transit Gateway options; optionally `ram_principals` | [`examples/central-hub`](./examples/central-hub) |
 | Central hub with inspection | `vpc_attachments` (inspection VPC with `appliance_mode_support = "enable"`) and `route_tables` | [`examples/central-hub`](./examples/central-hub) |
-| Cross-account source → target | `source_*`, `target_*`, `target_account_id` (unchanged from earlier versions) | [`examples/cross-account`](./examples/cross-account) |
+| Cross-account source → target | `source_*`, `target_*`, `target_account_id` (unchanged from earlier versions) | [`example`](./example) |
 | Spoke account | `modules/spoke-attachment` with the hub's `transit_gateway_id` | [`examples/spoke`](./examples/spoke) |
 
 The modes can be combined. For example, the cross-account attachments can be placed in custom route
@@ -211,9 +211,6 @@ Things to know:
 
 - **Provider**: the constraint is now `>= 5.64, < 7.0` (was `~> 5.0`). Run `terraform init -upgrade` if
   your lock file pins an older 5.x.
-- **Second-target pattern**: a call with `create_transit_gateway_attacment_in_source_account = false`
-  and no `source_vpc_id` now needs `source_cidr_block` for the target routes. Earlier versions looked up
-  a VPC with no ID here, which picks the account's default VPC CIDR.
 - **Tags**: `tags` is now also applied to the Transit Gateway and the RAM share (in-place tag update).
 - The unused `random` provider requirement is removed.
 
@@ -375,7 +372,7 @@ cd modules/spoke-attachment && terraform init && terraform test    # spoke submo
 
 | Test | What it does | AWS credentials |
 |------|--------------|-----------------|
-| `TestExamplesValidate` | `init` + `validate` for every example (`central-hub`, `cross-account`, `spoke`) | No |
+| `TestExamplesValidate` | `init` + `validate` for every example (`example`, `examples/central-hub`, `examples/spoke`) | No |
 | `TestModuleUnit` | Runs the native `terraform test` suites of the root module and `modules/spoke-attachment` | No |
 | `TestCentralHubApply` | Applies `examples/central-hub` as a standalone hub, checks outputs and that a second plan is empty, then destroys | Yes, only when `RUN_AWS_APPLY_TESTS=true` (creates billable resources) |
 

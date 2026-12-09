@@ -9,14 +9,32 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestTerraformExample(t *testing.T) {
+	// Arrange
+	terraformOptions := &terraform.Options{
+		TerraformDir: "../example/.",
+	}
+	defer terraform.Destroy(t, terraformOptions)
+
+	// Act
+	terraform.InitAndApply(t, terraformOptions)
+
+	// Assert
+	assert := assert.New(t)
+
+	outputValue := terraform.Output(t, terraformOptions, "output_name")
+	assert.NotNil(outputValue)
+	assert.Equal("output_value", outputValue)
+}
+
 // Every example must init and validate against the module.
 // No AWS credentials needed.
 func TestExamplesValidate(t *testing.T) {
 	t.Parallel()
 
 	examples := []string{
+		"../example/.",
 		"../examples/central-hub",
-		"../examples/cross-account",
 		"../examples/spoke",
 	}
 

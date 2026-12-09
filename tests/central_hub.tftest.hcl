@@ -258,17 +258,38 @@ run "legacy_with_appliance_mode_and_route_tables" {
   }
 }
 
-run "legacy_requires_source_cidr" {
+run "legacy_second_target_without_source_vpc" {
   command = plan
 
-  variables {
-    target_account_id      = ["123456789011"]
-    target_vpc_id          = "vpc-0target"
-    target_subnet_ids      = ["subnet-0t1"]
-    target_route_table_ids = ["rtb-0t1"]
+  # Second call of the original example: existing Transit Gateway, no source
+  # attachment and no source_vpc_id. The source CIDR is looked up as before.
+  override_data {
+    target = data.aws_ec2_transit_gateway.existing[0]
+    values = {
+      arn = "arn:aws:ec2:us-east-1:111111111111:transit-gateway/tgw-0existing"
+    }
   }
 
-  expect_failures = [data.aws_vpc.source_vpc]
+  variables {
+    create_transit_gateway                             = false
+    create_transit_gateway_attacment_in_source_account = false
+    existing_transit_gateway_id                        = "tgw-0e0e0e0e0e0e0e0e0"
+    target_account_id                                  = ["098765432111"]
+    source_route_table_ids                             = ["rtb-0s1"]
+    target_vpc_id                                      = "vpc-0target2"
+    target_subnet_ids                                  = ["subnet-0t1"]
+    target_route_table_ids                             = ["rtb-0t1"]
+  }
+
+  assert {
+    condition     = length(data.aws_vpc.source_vpc) == 1 && aws_route.this["rtb-0t1"].destination_cidr_block == "10.10.0.0/16"
+    error_message = "Target routes should use the looked-up source VPC CIDR, as before."
+  }
+
+  assert {
+    condition     = length(aws_ec2_transit_gateway.this) == 0 && length(aws_ec2_transit_gateway_vpc_attachment.source) == 0
+    error_message = "No Transit Gateway or source attachment should be created."
+  }
 }
 
 run "target_without_ram_share" {
