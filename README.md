@@ -368,23 +368,18 @@ terraform init && terraform test                                   # root module
 cd modules/spoke-attachment && terraform init && terraform test    # spoke submodule
 ```
 
-**Terratest** (`test/`) runs, for the whole module:
-
-| Test | What it does | AWS credentials |
-|------|--------------|-----------------|
-| `TestExamplesValidate` | `init` + `validate` for every example (`example`, `examples/central-hub`, `examples/spoke`) | No |
-| `TestModuleUnit` | Runs the native `terraform test` suites of the root module and `modules/spoke-attachment` | No |
-| `TestCentralHubApply` | Applies `examples/central-hub` as a standalone hub, checks outputs and that a second plan is empty, then destroys | Yes, only when `RUN_AWS_APPLY_TESTS=true` (creates billable resources) |
-
-```sh
-cd test/
-go mod init github.com/sourcefuse/terraform-aws-arc-transit-gateway
-go get github.com/gruntwork-io/terratest/modules/terraform github.com/stretchr/testify/assert
-go test -v -timeout 30m
-
-# also apply against a real AWS account
-RUN_AWS_APPLY_TESTS=true go test -v -timeout 30m
-```
+**Terratest** (Go):
+- Tests are available in `test` directory
+- Configure the dependencies
+  ```sh
+  cd test/
+  go mod init github.com/sourcefuse/terraform-aws-refarch-<module_name>
+  go get github.com/gruntwork-io/terratest/modules/terraform
+  ```
+- Now execute the test  
+  ```sh
+  go test -timeout  30m
+  ```
 
 ## AI Assistant Integration (ARC IaC MCP)
 
