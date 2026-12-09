@@ -6,9 +6,8 @@ terraform {
 
   required_providers {
     aws = {
-      source                = "hashicorp/aws"
-      version               = ">= 4.0, < 6.0"
-      configuration_aliases = [aws.target]
+      source  = "hashicorp/aws"
+      version = ">= 5.64, < 7.0"
     }
   }
 }
@@ -27,7 +26,7 @@ provider "aws" {
 }
 
 module "transit_gateway" {
-  source = "../."
+  source = "../../"
 
   create_transit_gateway                             = true
   create_transit_gateway_attacment_in_source_account = true
@@ -46,6 +45,8 @@ module "transit_gateway" {
   target_subnet_ids      = ["subnet-0da77a6acf494b1f8", "subnet-098ef9f4a86deffc7"]
   target_route_table_ids = ["rtb-0a3f3556800060e9a", "rtb-0e3ab418edff8fe8c"]
 
+  # Optional: appliance mode, if the target VPC hosts a stateful appliance.
+  # target_attachment_appliance_mode_support = "enable"
 }
 
 provider "aws" {
@@ -57,13 +58,14 @@ provider "aws" {
 }
 
 module "transit_gateway_target2" {
-  source = "../."
+  source = "../../"
 
   create_transit_gateway                             = false # Set this to 'false' as the Transit Gateway is created in the previous module.
   create_transit_gateway_attacment_in_source_account = false # Set this to 'false' as the Transit Gateway attachment source is created in the previous module.
   existing_transit_gateway_id                        = module.transit_gateway.transit_gateway_id
 
   source_route_table_ids = ["rtb-09df595faf61cf122", "rtb-0cded0fad17ab4558"]
+  source_cidr_block      = "10.0.0.0/16" # source VPC CIDR, used for routes in the target VPC
 
   target_account_id = ["098765432111"]
 
