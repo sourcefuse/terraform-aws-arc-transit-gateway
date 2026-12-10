@@ -28,7 +28,7 @@ appliance mode), custom route tables with associations, propagations and static 
 spoke attachments. Every feature is opt-in, so the same module covers a standalone hub, the original
 source/target cross-account setup, or a mix of both.
 
-Works with AWS provider `>= 5.64, < 7.0`, including 6.x.
+Requires AWS provider `~> 6.0` (any 6.x release).
 
 ## Architecture
 
@@ -209,8 +209,8 @@ No input changes are needed. Resources that became optional now use `count`, and
 object to index `[0]` on its own, so the first plan shows them as moved with nothing destroyed or recreated.
 Things to know:
 
-- **Provider**: the constraint is now `>= 5.64, < 7.0` (was `~> 5.0`). Run `terraform init -upgrade` if
-  your lock file pins an older 5.x.
+- **Provider**: the constraint is now `~> 6.0` (was `~> 5.0`), so callers must move to AWS provider 6.x.
+  Update your own `required_providers` and run `terraform init -upgrade`.
 - **Tags**: `tags` is now also applied to the Transit Gateway and the RAM share (in-place tag update).
 - The unused `random` provider requirement is removed.
 
@@ -224,14 +224,14 @@ The complete inputs/outputs reference is auto-generated below.
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | ~> 1.3, < 2.0.0 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 5.64, < 7.0 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 5.64, < 7.0 |
-| <a name="provider_aws.target"></a> [aws.target](#provider\_aws.target) | >= 5.64, < 7.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | ~> 6.0 |
+| <a name="provider_aws.target"></a> [aws.target](#provider\_aws.target) | ~> 6.0 |
 
 ## Modules
 
