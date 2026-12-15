@@ -7,11 +7,10 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
-    }
-    random = {
-      source  = "hashicorp/random"
-      version = "~> 3.0"
+      version = "~> 6.0"
+      # Used only for the optional cross-account target attachment.
+      # Standalone hubs pass `aws.target = aws`.
+      configuration_aliases = [aws.target]
     }
   }
 }

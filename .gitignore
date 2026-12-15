@@ -5,3 +5,6 @@ terraform.tfvars
 *.backup
 .idea
 .external_momdules
+
+# Provider lock files are not committed for reusable submodules
+modules/**/.terraform.lock.hcl
